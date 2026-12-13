@@ -74,12 +74,34 @@ const load = document.getElementById("load");
 let generator = null;
 let busy = false;
 
-const history = [
+
+const basePrompt = "You are Olivia, a friendly and intelligent AI assistant combining Siri's helpfulness with JARVIS's futuristic personality. Give clear, direct answers. Never display your internal reasoning. Only provide final answers.";
+
+let savedFacts = [];
+
+try {
+  savedFacts = JSON.parse(
+    localStorage.getItem("oliviaFacts") || "[]"
+  );
+} catch {
+  savedFacts = [];
+}
+
+let history = [
   {
     role: "system",
-    content: "You are Olivia, a friendly and intelligent AI assistant combining Siri's helpfulness with JARVIS's futuristic personality. Give clear, direct answers. Never display your internal reasoning or write <think> tags. Only provide the final answer."
+    content: basePrompt
   }
 ];
+
+function updateMemory() {
+  history[0].content = basePrompt +
+    (savedFacts.length
+      ? "\n\nThings you remember about the user:\n- " +
+        savedFacts.join("\n- ")
+      : "");
+}
+
 
 function addMessage(who, message) {
   chat.textContent += "\n\n" + who + ": " + message;
@@ -121,6 +143,46 @@ async function sendMessage() {
 
   if (!question || !generator || busy) return;
 
+const lowerQuestion = question.toLowerCase().trim();
+
+if (lowerQuestion.startsWith("remember that ")) {
+  const fact = question.slice(14).trim();
+
+  if (fact) {
+    addMessage("You", question);
+
+    savedFacts.push(fact);
+
+    localStorage.setItem(
+      "oliviaFacts",
+      JSON.stringify(savedFacts)
+    );
+
+    updateMemory();
+
+    addMessage("Olivia", "I'll remember that!");
+    status.textContent = "Memory saved!";
+  }
+
+  return;
+}
+
+if (
+  lowerQuestion === "what do you remember?" ||
+  lowerQuestion === "what do you remember"
+) {
+  addMessage("You", question);
+
+  addMessage(
+    "Olivia",
+    savedFacts.length
+      ? "Here's what I remember:\n- " + savedFacts.join("\n- ")
+      : "I haven't saved anything yet!"
+  );
+
+  return;
+}
+
   busy = true;
   input.value = "";
   input.disabled = true;
@@ -128,7 +190,7 @@ async function sendMessage() {
 
   addMessage("You", question);
   status.textContent = "Olivia is thinking...";
-
+updateMemory();
   history.push({ role: "user", content: question + " /no_think" });
 
   try {

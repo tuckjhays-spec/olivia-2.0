@@ -133,11 +133,21 @@ async function sendMessage() {
 
   try {
     const result = await generator(history, {
-      max_new_tokens: 160,
-      do_sample: false
+      max_new_tokens: 320,
+do_sample: true,
+temperature: 0.7,
+top_p: 0.8
     });
 
-    const answer = result[0].generated_text.at(-1).content;
+    let answer = result[0].generated_text.at(-1).content;
+
+if (answer.includes("</think>")) {
+  answer = answer.slice(answer.lastIndexOf("</think>") + 8);
+} else if (answer.includes("<think>")) {
+  answer = "I got stuck generating my response. Please try again!";
+}
+
+answer = answer.trim();
 
     history.push({ role: "assistant", content: answer });
     addMessage("Olivia", answer);

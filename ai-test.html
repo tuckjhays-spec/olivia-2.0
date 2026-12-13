@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olivia AI Test</title>
+<style>
+body {
+  background: #07111f;
+  color: #eaf4ff;
+  font-family: Arial, sans-serif;
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 20px;
+}
+h1 { color: #38bdf8; }
+#status { color: #fbbf24; margin: 20px 0; }
+#chat {
+  background: #101e30;
+  border: 1px solid #24415e;
+  border-radius: 12px;
+  padding: 15px;
+  min-height: 250px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  background: #15263a;
+  color: white;
+  border: 1px solid #36516e;
+  border-radius: 8px;
+}
+button {
+  padding: 12px 18px;
+  margin: 10px 5px 10px 0;
+  background: #0284c7;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<h1>OLIVIA AI</h1>
+<p>Local AI brain test — Qwen3 0.6B</p>
+
+<div id="status">AI is not loaded yet.</div>
+
+<button id="load">Load Olivia's AI Brain</button>
+
+<div id="chat">Welcome! Load the AI brain to begin.</div>
+
+<input id="message" placeholder="Talk to Olivia..." disabled>
+<button id="send" disabled>Send</button>
+
+<script type="module">
+import { pipeline } from
+"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+
+const status = document.getElementById("status");
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+const load = document.getElementById("load");
+
+let generator = null;
+let busy = false;
+
+const history = [
+  {
+    role: "system",
+    content: "You are Olivia, a friendly and helpful AI assistant. Your personality combines the helpfulness of Siri with the futuristic style of JARVIS. Be clear, thoughtful and honest."
+  }
+];
+
+function addMessage(who, message) {
+  chat.textContent += "\n\n" + who + ": " + message;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+load.onclick = async () => {
+  if (generator || busy) return;
+
+  busy = true;
+  load.disabled = true;
+  status.textContent = "Downloading and loading the AI model. This may take a while...";
+
+  try {
+    generator = await pipeline(
+      "text-generation",
+      "onnx-community/Qwen3-0.6B-ONNX",
+      {
+        device: "webgpu",
+        dtype: "q4f16"
+      }
+    );
+
+    status.textContent = "Olivia's AI brain is ready!";
+    input.disabled = false;
+    send.disabled = false;
+    input.focus();
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Could not load the AI: " + error.message;
+    load.disabled = false;
+  }
+
+  busy = false;
+};
+
+async function sendMessage() {
+  const question = input.value.trim();
+
+  if (!question || !generator || busy) return;
+
+  busy = true;
+  input.value = "";
+  input.disabled = true;
+  send.disabled = true;
+
+  addMessage("You", question);
+  status.textContent = "Olivia is thinking...";
+
+  history.push({ role: "user", content: question });
+
+  try {
+    const result = await generator(history, {
+      max_new_tokens: 160,
+      do_sample: false
+    });
+
+    const answer = result[0].generated_text.at(-1).content;
+
+    history.push({ role: "assistant", content: answer });
+    addMessage("Olivia", answer);
+    status.textContent = "Olivia is ready.";
+  } catch (error) {
+    console.error(error);
+    history.pop();
+    status.textContent = "Generation error: " + error.message;
+  }
+
+  busy = false;
+  input.disabled = false;
+  send.disabled = false;
+  input.focus();
+}
+
+send.onclick = sendMessage;
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>

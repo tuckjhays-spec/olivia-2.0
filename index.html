@@ -1,0 +1,758 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLIVIA | Personal AI</title>
+
+<style>
+:root {
+  --blue: #00aaff;
+  --light-blue: #69d5ff;
+  --background: #050d19;
+  --panel: #0b1b2d;
+  --border: rgba(0,170,255,.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 35%, #102b46 0%, #071321 45%, #030811 100%);
+  color: #e7f5ff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 5%;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-size: 25px;
+  letter-spacing: 7px;
+  color: var(--light-blue);
+  font-weight: bold;
+}
+
+.status {
+  color: #50dca0;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 35px 20px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 32px;
+  letter-spacing: 5px;
+  font-weight: 400;
+}
+
+.subtitle {
+  text-align: center;
+  color: #7398b6;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.clock {
+  text-align: center;
+  margin-top: 25px;
+  color: var(--light-blue);
+  font-size: 22px;
+}
+
+.date {
+  text-align: center;
+  color: #7794ac;
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+.orb-area {
+  display: flex;
+  justify-content: center;
+  margin: 40px auto 25px;
+}
+
+.orb {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 2px solid var(--blue);
+  box-shadow:
+    0 0 15px var(--blue),
+    0 0 45px rgba(0,170,255,.35),
+    inset 0 0 30px rgba(0,170,255,.3);
+  animation: pulse 4s infinite ease-in-out;
+}
+
+.orb::before,
+.orb::after {
+  content: "";
+  position: absolute;
+  border: 1px solid var(--light-blue);
+  border-radius: 50%;
+}
+
+.orb::before {
+  inset: 12px;
+  border-style: dashed;
+  animation: rotate 18s linear infinite;
+}
+
+.orb::after {
+  inset: 28px;
+  opacity: .6;
+}
+
+.orb-inner {
+  font-size: 42px;
+  color: var(--light-blue);
+  text-shadow: 0 0 20px var(--blue);
+}
+
+@keyframes pulse {
+  50% { transform: scale(1.05); }
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+.orb.listening {
+  border-color: #50e6ff;
+  box-shadow: 0 0 35px #00c8ff, 0 0 80px #007bff;
+}
+
+.assistant-status {
+  text-align: center;
+  color: var(--light-blue);
+  letter-spacing: 3px;
+  font-size: 12px;
+  margin-bottom: 28px;
+}
+
+.panel {
+  background: rgba(9,25,43,.85);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+  box-shadow: 0 0 20px rgba(0,100,180,.08);
+}
+
+.panel h2 {
+  color: var(--light-blue);
+  font-size: 14px;
+  letter-spacing: 3px;
+  font-weight: normal;
+  margin-top: 0;
+}
+
+.chat {
+  height: 210px;
+  overflow-y: auto;
+  padding: 10px;
+  background: #06111f;
+  border-radius: 8px;
+}
+
+.message {
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.olivia {
+  color: #64cfff;
+}
+
+.user {
+  color: #a5e7c5;
+  text-align: right;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #06111f;
+  border: 1px solid var(--border);
+  color: white;
+  border-radius: 7px;
+  padding: 13px;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+  background: #075080;
+  border: 1px solid #168bd0;
+  color: white;
+  padding: 12px 17px;
+  border-radius: 7px;
+  transition: .2s;
+}
+
+button:hover {
+  background: #0877b8;
+  box-shadow: 0 0 15px #008cff;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.shortcut {
+  text-align: center;
+  padding: 18px 5px;
+  background: #0b2035;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #bceaff;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.shortcut:hover {
+  background: #123654;
+}
+
+.shortcut span {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 9px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #47647e;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+@media(max-width:600px) {
+  .shortcuts { grid-template-columns: repeat(2,1fr); }
+  .controls { flex-wrap: wrap; }
+  .controls input { flex-basis: 100%; }
+  h1 { font-size: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">OLIVIA</div>
+  <div class="status" id="connection">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+<h1>PERSONAL AI SYSTEM</h1>
+<div class="subtitle">YOUR PERSONAL INTELLIGENCE ASSISTANT</div>
+
+<div class="clock" id="clock">00:00:00</div>
+<div class="date" id="date"></div>
+
+<div class="orb-area">
+  <div class="orb" id="orb">
+    <div class="orb-inner">O</div>
+  </div>
+</div>
+
+<div class="assistant-status" id="status">
+  SYSTEM READY
+</div>
+
+<section class="panel">
+  <h2>COMMUNICATION TERMINAL</h2>
+
+  <div class="chat" id="chat">
+    <div class="message olivia">
+      OLIVIA: Good day. All systems are operational.
+      How may I assist you?
+    </div>
+  </div>
+
+  <div class="controls">
+    <input
+      id="command"
+      type="text"
+      placeholder="Enter a command..."
+      autocomplete="off"
+    >
+    <button id="send">SEND</button>
+    <button id="mic">🎙 MIC</button>
+  </div>
+
+  <div class="controls">
+    <button id="wake">ACTIVATE WAKE WORD</button>
+    <button id="stop">STOP LISTENING</button>
+    <button id="clear">CLEAR CHAT</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>QUICK ACCESS</h2>
+  <div class="shortcuts">
+    <a class="shortcut" href="https://www.google.com" target="_blank" rel="noopener">
+      <span>🌐</span>Google
+    </a>
+    <a class="shortcut" href="https://www.youtube.com" target="_blank" rel="noopener">
+      <span>▶</span>YouTube
+    </a>
+    <a class="shortcut" href="https://mail.google.com" target="_blank" rel="noopener">
+      <span>✉</span>Gmail
+    </a>
+    <a class="shortcut" href="https://calendar.google.com" target="_blank" rel="noopener">
+      <span>📅</span>Calendar
+    </a>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>SYSTEM INFORMATION</h2>
+  <div class="message">AI BRAIN: Not connected yet</div>
+  <div class="message">VOICE ENGINE: Browser speech services</div>
+  <div class="message">MEMORY: Local conversation storage</div>
+  <div class="message">WAKE WORD: Hey Olivia</div>
+  <div class="message">VERSION: 2.0 Prototype</div>
+</section>
+
+</main>
+
+<footer>
+OLIVIA PERSONAL AI SYSTEM • VERSION 2.0
+</footer>
+
+<script>
+
+// ====================================
+// OLIVIA 2.0 - MAIN SYSTEM
+// ====================================
+
+const chat = document.getElementById("chat");
+const commandInput = document.getElementById("command");
+const statusText = document.getElementById("status");
+const orb = document.getElementById("orb");
+
+let recognition = null;
+let wakeEnabled = false;
+let speaking = false;
+let voices = [];
+
+// CLOCK
+
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString();
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString(undefined, {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+// CHAT
+
+function addMessage(text, type) {
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent =
+    (type === "user" ? "YOU: " : "OLIVIA: ") + text;
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+
+  saveMemory();
+}
+
+function saveMemory() {
+  const messages = Array.from(chat.children).map(el => ({
+    text: el.textContent,
+    type: el.className
+  }));
+
+  try {
+    localStorage.setItem(
+      "oliviaChat",
+      JSON.stringify(messages.slice(-50))
+    );
+  } catch (error) {
+    console.log("Memory unavailable");
+  }
+}
+
+function loadMemory() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("oliviaChat") || "[]"
+    );
+
+    saved.forEach(item => {
+      const message = document.createElement("div");
+      message.className = item.type;
+      message.textContent = item.text;
+      chat.appendChild(message);
+    });
+  } catch (error) {
+    console.log("Could not load memory");
+  }
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+loadMemory();
+
+// VOICE
+
+function loadVoices() {
+  if ("speechSynthesis" in window) {
+    voices = speechSynthesis.getVoices();
+  }
+}
+
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const preferredVoice = voices.find(v =>
+    /female|samantha|victoria|zira|aria/i.test(v.name)
+  ) || voices.find(v =>
+    v.lang.startsWith("en")
+  );
+
+  if (preferredVoice) {
+    utterance.voice = preferredVoice;
+  }
+
+  utterance.rate = 1;
+  utterance.pitch = 1.05;
+
+  speaking = true;
+  statusText.textContent = "SPEAKING";
+  orb.classList.add("listening");
+
+  utterance.onend = () => {
+    speaking = false;
+    orb.classList.remove("listening");
+    statusText.textContent =
+      wakeEnabled ? "LISTENING FOR HEY OLIVIA" : "SYSTEM READY";
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+// RESPONSE SYSTEM
+
+function respond(text) {
+  addMessage(text, "olivia");
+  speak(text);
+}
+
+function processCommand(raw) {
+  const text = raw.trim().toLowerCase();
+
+  if (!text) return;
+
+  addMessage(raw, "user");
+
+  if (text.includes("hello") || text.includes("hi olivia")) {
+    respond("Hello! It is wonderful to hear from you.");
+  }
+
+  else if (text.includes("your name")) {
+    respond("My name is Olivia. I am your personal AI assistant.");
+  }
+
+  else if (text.includes("what time") || text === "time") {
+    respond("The current time is " +
+      new Date().toLocaleTimeString());
+  }
+
+  else if (text.includes("what date") || text.includes("today's date")) {
+    respond("Today is " +
+      new Date().toLocaleDateString());
+  }
+
+  else if (text.includes("how are you")) {
+    respond("All systems are functioning normally. Thank you for asking.");
+  }
+
+  else if (text.includes("open google")) {
+    window.open("https://www.google.com", "_blank");
+    respond("Opening Google.");
+  }
+
+  else if (text.includes("open youtube")) {
+    window.open("https://www.youtube.com", "_blank");
+    respond("Opening YouTube.");
+  }
+
+  else if (text.includes("open gmail")) {
+    window.open("https://mail.google.com", "_blank");
+    respond("Opening Gmail.");
+  }
+
+  else if (text.includes("open calendar")) {
+    window.open("https://calendar.google.com", "_blank");
+    respond("Opening your Google Calendar.");
+  }
+
+  else if (text.startsWith("search for ")) {
+    const query = raw.substring(raw.toLowerCase().indexOf("search for ") + 11);
+    window.open(
+      "https://www.google.com/search?q=" +
+      encodeURIComponent(query),
+      "_blank"
+    );
+    respond("Searching the internet for " + query);
+  }
+
+  else if (text.startsWith("remember ")) {
+    const memory = raw.substring(9).trim();
+
+    try {
+      const memories = JSON.parse(
+        localStorage.getItem("oliviaFacts") || "[]"
+      );
+
+      memories.push(memory);
+
+      localStorage.setItem(
+        "oliviaFacts",
+        JSON.stringify(memories)
+      );
+
+      respond("I have saved that information in my local memory.");
+    } catch (error) {
+      respond("I could not save that information.");
+    }
+  }
+
+  else if (text.includes("what do you remember")) {
+    try {
+      const memories = JSON.parse(
+        localStorage.getItem("oliviaFacts") || "[]"
+      );
+
+      respond(memories.length
+        ? "Here is what I remember: " + memories.join(". ")
+        : "I do not have any saved facts yet.");
+    } catch (error) {
+      respond("I could not access my memory.");
+    }
+  }
+
+  else if (text.includes("stop talking") || text.includes("be quiet")) {
+    speechSynthesis.cancel();
+    speaking = false;
+    statusText.textContent = "SYSTEM READY";
+    orb.classList.remove("listening");
+  }
+
+  else {
+    respond(
+      "I have received your request. My advanced AI brain has not been connected yet. I can currently tell the time, remember facts, open websites and search Google."
+    );
+  }
+}
+
+// TEXT COMMANDS
+
+function sendCommand() {
+  const text = commandInput.value.trim();
+
+  if (!text) return;
+
+  commandInput.value = "";
+  processCommand(text);
+}
+
+document.getElementById("send").addEventListener(
+  "click", sendCommand
+);
+
+commandInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendCommand();
+});
+
+// SPEECH RECOGNITION
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-CA";
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    const result =
+      event.results[event.results.length - 1][0].transcript;
+
+    if (wakeEnabled) {
+      if (speaking) return;
+
+      if (result.toLowerCase().includes("hey olivia")) {
+        const command = result.replace(
+          /hey olivia/i, ""
+        ).trim();
+
+        if (command) {
+          processCommand(command);
+        } else {
+          respond("Yes? How can I help you?");
+        }
+      }
+    } else {
+      processCommand(result);
+    }
+  };
+
+  recognition.onerror = event => {
+    if (event.error === "not-allowed") {
+      wakeEnabled = false;
+      statusText.textContent = "MICROPHONE PERMISSION REQUIRED";
+    }
+  };
+
+  recognition.onend = () => {
+    if (wakeEnabled) {
+      try {
+        recognition.start();
+      } catch (error) {}
+    }
+  };
+}
+
+function startListening() {
+  if (!recognition) {
+    respond("Speech recognition is not supported in this browser.");
+    return;
+  }
+
+  wakeEnabled = false;
+
+  try {
+    recognition.start();
+    statusText.textContent = "LISTENING";
+    orb.classList.add("listening");
+  } catch (error) {
+    statusText.textContent = "MICROPHONE STARTING";
+  }
+}
+
+function startWakeWord() {
+  if (!recognition) {
+    respond("Your browser does not support speech recognition.");
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    respond("Please open Olivia using a secure HTTPS connection.");
+    return;
+  }
+
+  wakeEnabled = true;
+
+  try {
+    recognition.start();
+    statusText.textContent = "LISTENING FOR HEY OLIVIA";
+    orb.classList.add("listening");
+  } catch (error) {
+    statusText.textContent = "MICROPHONE STARTING";
+  }
+}
+
+function stopListening() {
+  wakeEnabled = false;
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  speaking = false;
+  orb.classList.remove("listening");
+  statusText.textContent = "SYSTEM READY";
+}
+
+document.getElementById("mic").addEventListener(
+  "click", startListening
+);
+
+document.getElementById("wake").addEventListener(
+  "click", startWakeWord
+);
+
+document.getElementById("stop").addEventListener(
+  "click", stopListening
+);
+
+// CLEAR CHAT
+
+document.getElementById("clear").addEventListener("click", () => {
+  if (confirm("Clear Olivia's conversation history?")) {
+    chat.innerHTML = "";
+    localStorage.removeItem("oliviaChat");
+  }
+});
+
+</script>
+
+</body>
+</html>

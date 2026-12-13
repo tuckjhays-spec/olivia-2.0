@@ -60,7 +60,7 @@ button:disabled { opacity: 0.5; }
 
 <input id="message" placeholder="Talk to Olivia..." disabled>
 <button id="send" disabled>Send</button>
-
+<button id="stopVoice" disabled>Stop Speaking</button>
 <script type="module">
 import { pipeline } from
 "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
@@ -72,6 +72,54 @@ const send = document.getElementById("send");
 const load = document.getElementById("load");
 
 let generator = null;
+  
+// Olivia's voice system
+const stopVoiceButton = document.getElementById("stopVoice");
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    status.textContent = "Speech is not supported in this browser.";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+
+  // Prefer an English female-sounding voice if available
+  const femaleVoice = voices.find(voice =>
+    /female|samantha|victoria|karen|moira|ava|zira/i.test(voice.name)
+  );
+
+  const englishVoice = voices.find(voice =>
+    voice.lang.startsWith("en")
+  );
+
+  speech.voice = femaleVoice || englishVoice || null;
+  speech.rate = 0.95;
+  speech.pitch = 1.05;
+  speech.volume = 1;
+
+  speech.onstart = () => {
+    stopVoiceButton.disabled = false;
+    status.textContent = "Olivia is speaking...";
+  };
+
+  speech.onend = () => {
+    stopVoiceButton.disabled = true;
+    status.textContent = "Olivia is ready.";
+  };
+
+  speechSynthesis.speak(speech);
+}
+
+stopVoiceButton.onclick = () => {
+  speechSynthesis.cancel();
+  stopVoiceButton.disabled = true;
+  status.textContent = "Olivia stopped speaking.";
+};
+
 let busy = false;
 
 
@@ -213,6 +261,7 @@ answer = answer.trim();
 
     history.push({ role: "assistant", content: answer });
     addMessage("Olivia", answer);
+    speak(answer);
     status.textContent = "Olivia is ready.";
   } catch (error) {
     console.error(error);

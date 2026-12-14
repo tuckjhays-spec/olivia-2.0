@@ -284,14 +284,28 @@ if (lowerQuestion.startsWith("search the web for ")) {
   status.textContent = "Olivia is searching...";
 
   try {
-    const results = await searchWeb(searchQuery);
+    
+let results = await searchWeb(searchQuery);
 
-    if (results.length === 0) {
-      promptQuestion =
-        "I couldn't find a useful instant answer for: " +
-        searchQuery +
-        ". Tell the user honestly that no useful results were found.";
-    } else {
+if (results.length === 0) {
+  status.textContent = "Trying Wikipedia...";
+  results = await searchWikipedia(searchQuery);
+}
+
+if (results.length === 0) {
+  promptQuestion =
+    "The user asked: " + searchQuery +
+    ". Neither search source found useful results. " +
+    "Tell the user honestly that you couldn't find an answer.";
+} else {
+  promptQuestion =
+    "The user's question is: " + searchQuery +
+    "\n\nAnswer using ONLY these search results. " +
+    "Do not invent facts. If the results are incomplete, say so. " +
+    "Mention the source titles when useful.\n\n" +
+    JSON.stringify(results);
+}
+
       promptQuestion =
         "Answer the user's question using ONLY these search results. " +
         "Do not invent facts. Mention when information is incomplete.\n\n" +

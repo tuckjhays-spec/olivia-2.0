@@ -82,6 +82,34 @@ async function searchWeb(query) {
     skip_disambig: "1"
   });
 
+async function searchWikipedia(query) {
+  const searchUrl =
+    "https://en.wikipedia.org/w/rest.php/v1/search/page?q=" +
+    encodeURIComponent(query) +
+    "&limit=3";
+
+  const response = await fetch(searchUrl);
+
+  if (!response.ok) {
+    throw new Error("Wikipedia search is unavailable.");
+  }
+
+  const data = await response.json();
+
+  const results = [];
+
+  for (const page of data.pages || []) {
+    results.push({
+      title: page.title,
+      text: page.description || page.excerpt || "No description available.",
+      url: "https://en.wikipedia.org/wiki/" +
+        encodeURIComponent(page.title.replace(/ /g, "_"))
+    });
+  }
+
+  return results;
+}
+
   const response = await fetch(
     "https://api.duckduckgo.com/?" + params
   );

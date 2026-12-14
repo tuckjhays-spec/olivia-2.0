@@ -409,21 +409,7 @@ send.onclick = sendMessage;
 input.addEventListener("keydown", event => {
   if (event.key === "Enter") sendMessage();
 });
-  document.getElementById("wikiTest").onclick = async () => {
-  try {
-    const results = await searchWikipedia("Fortnite");
-
-    console.log(results);
-
-    alert(
-      results.length > 0
-        ? "Wikipedia works! Found " + results.length + " results."
-        : "Wikipedia returned no results."
-    );
-  } catch (error) {
-    alert("Wikipedia error: " + error.message);
-  }
-};
+  
 </script>
 
 </body>

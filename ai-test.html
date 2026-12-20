@@ -75,7 +75,76 @@ const load = document.getElementById("load");
 let generator = null;
   
 // Olivia's free internet lookup
+
+async function searchWikipedia(query) {
+  const params = new URLSearchParams({
+    q: query,
+    limit: "3"
+  });
+
+  const response = await fetch(
+    "https://en.wikipedia.org/w/rest.php/v1/search/page?" + params
+  );
+
+  if (!response.ok) {
+    throw new Error("Wikipedia search unavailable.");
+  }
+
+  const data = await response.json();
+  const results = [];
+
+  for (const page of data.pages || []) {
+    results.push({
+      title: page.title,
+      text: page.description || page.excerpt || "No description available.",
+      url: "https://en.wikipedia.org/wiki/" +
+        encodeURIComponent(page.title.replace(/ /g, "_"))
+    });
+  }
+
+  return results;
+}
+
 async function searchWeb(query) {
+  const params = new URLSearchParams({
+    q: query,
+    format: "json",
+    no_html: "1",
+    skip_disambig: "1"
+  });
+
+  const response = await fetch(
+    "https://api.duckduckgo.com/?" + params
+  );
+
+  if (!response.ok) {
+    throw new Error("Search service unavailable.");
+  }
+
+  const data = await response.json();
+  const results = [];
+
+  if (data.AbstractText) {
+    results.push({
+      title: data.Heading || "Summary",
+      text: data.AbstractText,
+      url: data.AbstractURL
+    });
+  }
+
+  for (const item of data.RelatedTopics || []) {
+    if (item.Text && item.FirstURL) {
+      results.push({
+        title: item.Text,
+        text: item.Text,
+        url: item.FirstURL
+      });
+    }
+  }
+
+  return results.slice(0, 5);
+}
+
   const params = new URLSearchParams({
     q: query,
     format: "json",
